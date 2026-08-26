@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Celso Lucio | Family Portal</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #f4efe8;
+        color: #3d352e;
+    }
+
+    .header {
+        background: #877360;
+        color: white;
+        padding: 20px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .back {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+    }
+
+    .back:hover {
+        text-decoration: underline;
+    }
+
+    .profile-container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 0 25px;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 18px;
+        padding: 40px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+    }
+
+    .profile-top {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .profile-photo {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #d8cec3;
+    }
+
+    .profile-name {
+        margin: 0 0 8px;
+        font-size: 38px;
+    }
+
+    .profile-role {
+        margin: 0;
+        color: #877360;
+        font-size: 18px;
+    }
+
+    .details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .detail-box {
+        background: #f7f3ee;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .detail-box h3 {
+        margin: 0 0 8px;
+        color: #877360;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .detail-box p {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .about {
+        margin-top: 30px;
+    }
+
+    .about h2 {
+        color: #877360;
+    }
+
+    .about p {
+        line-height: 1.7;
+        font-size: 17px;
+    }
+
+    @media (max-width: 650px) {
+        .profile-top {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .details {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            padding: 25px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>Family Portal</h1>
+    <a href="../index.html" class="back">← Back to Family</a>
+</header>
+
+<main class="profile-container">
+
+    <div class="profile-card">
+
+        <div class="profile-top">
+
+            <img
+                src="../images/celso.jpg"
+                alt="Celso Lucio"
+                class="profile-photo"
+            >
+
+            <div>
+                <h1 class="profile-name">Celso Lucio</h1>
+                <p class="profile-role">Family Member</p>
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <div class="detail-box">
+                <h3>Birthday</h3>
+                <p>Not yet added</p>
+            </div>
+
+            <div class="detail-box">
+                <h3>Age</h3>
+                <p>Not yet added</p>
+            </div>
+
+            <div class="detail-box">
+                <h3>Contact</h3>
+                <p>Not yet added</p>
+            </div>
+
+            <div class="detail-box">
+                <h3>Family Role</h3>
+                <p>Not yet added</p>
+            </div>
+
+        </div>
+
+        <div class="about">
+
+            <h2>About Celso</h2>
+
+            <p>
+                Information about Celso can be added here.
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>
