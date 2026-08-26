@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Emergency Hotlines | Family Portal</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #f4efe8;
+    color: #3d352e;
+}
+
+.header {
+    background: #877360;
+    color: white;
+    padding: 20px 40px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 800px;
+    margin: 50px auto;
+    padding: 0 25px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 40px;
+
+    box-shadow:
+        0 5px 20px rgba(0,0,0,0.10);
+}
+
+.card h1 {
+    margin-top: 0;
+    margin-bottom: 30px;
+    font-size: 36px;
+}
+
+.hotline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 18px 0;
+
+    border-bottom: 1px solid #ddd;
+}
+
+.hotline:last-child {
+    border-bottom: none;
+}
+
+.hotline-name {
+    font-size: 18px;
+}
+
+.hotline-number {
+    font-size: 18px;
+    font-weight: bold;
+    color: #877360;
+}
+
+@media (max-width: 600px) {
+
+    .header {
+        padding: 20px;
+    }
+
+    .container {
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .card {
+        padding: 25px;
+    }
+
+    .card h1 {
+        font-size: 30px;
+    }
+
+    .hotline {
+        gap: 20px;
+    }
+
+    .hotline-name,
+    .hotline-number {
+        font-size: 16px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+    <h1>
+        Family Portal
+    </h1>
+
+    <a
+        href="../index.html"
+        class="back"
+    >
+        ← Back to Family
+    </a>
+
+</header>
+
+
+<main class="container">
+
+    <div class="card">
+
+        <h1>
+            Emergency Hotlines
+        </h1>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                National Emergency
+            </span>
+
+            <span class="hotline-number">
+                911
+            </span>
+
+        </div>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                Police
+            </span>
+
+            <span class="hotline-number">
+                911
+            </span>
+
+        </div>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                Fire Department
+            </span>
+
+            <span class="hotline-number">
+                911
+            </span>
+
+        </div>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                Medical Emergency
+            </span>
+
+            <span class="hotline-number">
+                911
+            </span>
+
+        </div>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                Barangay
+            </span>
+
+            <span class="hotline-number">
+                Not yet added
+            </span>
+
+        </div>
+
+
+        <div class="hotline">
+
+            <span class="hotline-name">
+                Family Doctor
+            </span>
+
+            <span class="hotline-number">
+                Not yet added
+            </span>
+
+        </div>
+
+
+    </div>
+
+</main>
+
+
+</body>
+
+</html>
+
