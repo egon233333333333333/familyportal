@@ -63,7 +63,7 @@
         .intro {
             color: white;
             text-align: center;
-            margin-bottom: 35px;
+            margin-bottom: 50px;
         }
 
         .intro h2 {
@@ -76,6 +76,22 @@
             font-size: 17px;
             margin: 0;
             opacity: 0.9;
+        }
+
+
+        /* FAMILY SECTION */
+
+        .family-section {
+            margin-bottom: 55px;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 26px;
+            font-weight: normal;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.5);
         }
 
 
@@ -243,7 +259,36 @@
     </div>
 
 
-    <div class="family-grid" id="familyGrid"></div>
+    <!-- IMMEDIATE FAMILY -->
+
+    <section class="family-section">
+
+        <h2 class="section-title">
+            Immediate Family
+        </h2>
+
+        <div
+            class="family-grid"
+            id="immediateFamily"
+        ></div>
+
+    </section>
+
+
+    <!-- EXTENDED FAMILY -->
+
+    <section class="family-section">
+
+        <h2 class="section-title">
+            Extended Family
+        </h2>
+
+        <div
+            class="family-grid"
+            id="extendedFamily"
+        ></div>
+
+    </section>
 
 
 </main>
@@ -261,12 +306,17 @@
 
 const familyMembers = [
 
+    /* =========================
+       IMMEDIATE FAMILY
+       ========================= */
+
     {
         id: "celso",
         name: "Celso Lucio",
         birthday: "1965-12-16",
         photo: "celso.jpg",
-        role: "Father"
+        role: "Father",
+        section: "immediate"
     },
 
     {
@@ -274,7 +324,8 @@ const familyMembers = [
         name: "Zenaida Lucio",
         birthday: "1972-08-11",
         photo: "zeny1.jpg",
-        role: "Mother"
+        role: "Mother",
+        section: "immediate"
     },
 
     {
@@ -282,7 +333,8 @@ const familyMembers = [
         name: "Dave Lucio",
         birthday: "2000-01-01",
         photo: "dave.jpg",
-        role: "Family Member"
+        role: "Family Member",
+        section: "immediate"
     },
 
     {
@@ -290,15 +342,22 @@ const familyMembers = [
         name: "Kim Lucio",
         birthday: "2000-01-01",
         photo: "kim.jpg",
-        role: "Family Member"
+        role: "Family Member",
+        section: "immediate"
     },
+
+
+    /* =========================
+       EXTENDED FAMILY
+       ========================= */
 
     {
         id: "member5",
         name: "Family Member 5",
         birthday: "2000-01-01",
         photo: "member5.jpg",
-        role: "Family Member"
+        role: "Extended Family",
+        section: "extended"
     },
 
     {
@@ -306,7 +365,8 @@ const familyMembers = [
         name: "Family Member 6",
         birthday: "2000-01-01",
         photo: "member6.jpg",
-        role: "Family Member"
+        role: "Extended Family",
+        section: "extended"
     }
 
 ];
@@ -325,10 +385,7 @@ function formatBirthday(date) {
 }
 
 
-const familyGrid = document.getElementById("familyGrid");
-
-
-familyMembers.forEach(member => {
+function createMemberCard(member) {
 
     const card = document.createElement("div");
 
@@ -372,9 +429,43 @@ familyMembers.forEach(member => {
 
     `;
 
-    familyGrid.appendChild(card);
+    return card;
 
-});
+}
+
+
+/* IMMEDIATE FAMILY */
+
+const immediateFamily =
+    document.getElementById("immediateFamily");
+
+
+familyMembers
+    .filter(member => member.section === "immediate")
+    .forEach(member => {
+
+        immediateFamily.appendChild(
+            createMemberCard(member)
+        );
+
+    });
+
+
+/* EXTENDED FAMILY */
+
+const extendedFamily =
+    document.getElementById("extendedFamily");
+
+
+familyMembers
+    .filter(member => member.section === "extended")
+    .forEach(member => {
+
+        extendedFamily.appendChild(
+            createMemberCard(member)
+        );
+
+    });
 
 </script>
 
