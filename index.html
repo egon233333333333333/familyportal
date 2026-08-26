@@ -836,7 +836,74 @@
     © 2026 Family Portal. All rights reserved.
 
   </footer>
+<script>
 
+const familyMembers = [
+
+    {
+        id: "celso",
+        name: "Celso Lucio",
+        birthday: "1965-12-16"
+    },
+
+    {
+        id: "zeny",
+        name: "Zenaida Lucio",
+        birthday: "1972-08-11"
+    },
+
+    {
+        id: "dave",
+        name: "Dave Lucio",
+        birthday: "2000-01-01"
+    },
+
+    {
+        id: "kim",
+        name: "Kim Lucio",
+        birthday: "2000-01-01"
+    }
+
+];
+
+
+const birthdayEvents =
+    document.getElementById("birthdayEvents");
+
+
+familyMembers.forEach(member => {
+
+    const birthday =
+        new Date(member.birthday + "T00:00:00");
+
+
+    const item =
+        document.createElement("div");
+
+    item.className = "item";
+
+
+    item.innerHTML = `
+
+        <strong>
+            🎂 ${member.name}'s Birthday
+        </strong>
+
+        <span>
+            ${birthday.toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric"
+            })}
+        </span>
+
+    `;
+
+
+    birthdayEvents.appendChild(item);
+
+});
+
+</script>
 
 </body>
 
