@@ -11,7 +11,7 @@ const familyMembers = [
         id: "zenaida",
         name: "Zenaida Lucio",
         birthday: "1972-08-11",
-        photo: "zenaida.jpg"
+        photo: "zeny.jpg"
     },
 
     {
