@@ -3,21 +3,21 @@ const familyMembers = [
     {
         id: "celso",
         name: "Celso Lucio",
-        birthday: "YYYY-MM-DD",
+        birthday: "1965-12-16",
         photo: "celso.jpg"
     },
 
     {
         id: "zenaida",
         name: "Zenaida Lucio",
-        birthday: "YYYY-MM-DD",
+        birthday: "1972-08-11",
         photo: "zenaida.jpg"
     },
 
     {
         id: "dave",
         name: "Dave Lucio",
-        birthday: "YYYY-MM-DD",
+        birthday: "2000-08-11",
         photo: "dave.jpg"
     },
 
