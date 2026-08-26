@@ -8,13 +8,15 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Family Portal</title>
+    <title>Our Family Portal</title>
+
 
     <style>
 
         * {
             box-sizing: border-box;
         }
+
 
         body {
             margin: 0;
@@ -23,49 +25,150 @@
             color: #3f352e;
         }
 
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        header {
+            background-color: #5f4e40;
+            color: white;
+
+            padding: 25px 50px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: normal;
+        }
+
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 16px;
+        }
+
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 45px auto;
+        }
+
+
+        .welcome {
+            color: white;
+            margin-bottom: 35px;
+        }
+
+
+        .welcome h2 {
+            font-size: 32px;
+            font-weight: normal;
+            margin-bottom: 8px;
+        }
+
+
+        .welcome p {
+            font-size: 17px;
+            margin: 0;
+        }
+
+
+        /* =========================
+           GRID
+        ========================= */
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+
+        /* =========================
+           CARDS
+        ========================= */
+
         .card {
             background-color: #f4eee7;
             border-radius: 10px;
+
             padding: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-            max-width: 600px;
+
+            box-shadow:
+                0 5px 15px rgba(0,0,0,0.2);
         }
+
 
         .card h2 {
             margin-top: 0;
             margin-bottom: 20px;
+
+            font-size: 25px;
             font-weight: normal;
+
             color: #493c33;
         }
+
+
+        /* =========================
+           EVENTS
+        ========================= */
 
         .item {
             display: flex;
             justify-content: space-between;
             align-items: center;
+
             gap: 20px;
 
             padding: 15px 0;
 
-            border-bottom: 1px solid #d5c5b7;
+            border-bottom:
+                1px solid #d5c5b7;
         }
+
 
         .item:last-child {
             border-bottom: none;
         }
+
 
         .item strong {
             font-size: 17px;
             color: #493c33;
         }
 
+
         .item span {
             font-size: 14px;
             color: #877360;
+
             text-align: right;
         }
 
+
         .card-link {
             display: inline-block;
+
             margin-top: 20px;
 
             color: #6f5a4a;
@@ -74,11 +177,152 @@
             font-size: 15px;
         }
 
+
         .card-link:hover {
             text-decoration: underline;
         }
 
-        @media (max-width: 600px) {
+
+        /* =========================
+           FAMILY MEMBERS
+        ========================= */
+
+        .family-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+
+        .family-member {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            padding: 10px;
+
+            border-radius: 7px;
+
+            text-decoration: none;
+            color: #493c33;
+
+            transition: background-color 0.2s;
+        }
+
+
+        .family-member:hover {
+            background-color: #e5d9ce;
+        }
+
+
+        .family-member img {
+            width: 55px;
+            height: 55px;
+
+            object-fit: cover;
+
+            border-radius: 50%;
+        }
+
+
+        .family-member strong {
+            display: block;
+            font-size: 17px;
+        }
+
+
+        .family-member span {
+            font-size: 14px;
+            color: #877360;
+        }
+
+
+        /* =========================
+           QUICK LINKS
+        ========================= */
+
+        .links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+
+        .quick-link {
+            display: block;
+
+            padding: 15px;
+
+            background-color: #e9dfd5;
+
+            border-radius: 7px;
+
+            color: #493c33;
+            text-decoration: none;
+
+            transition: 0.2s;
+        }
+
+
+        .quick-link:hover {
+            background-color: #d9cabc;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            text-align: center;
+
+            color: white;
+
+            padding: 40px 20px;
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           TABLET
+        ========================= */
+
+        @media (max-width: 800px) {
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 550px) {
+
+            header {
+                padding: 20px;
+            }
+
+
+            header h1 {
+                font-size: 25px;
+            }
+
+
+            nav a {
+                margin-left: 10px;
+                font-size: 14px;
+            }
+
+
+            .container {
+                width: 92%;
+            }
+
 
             .item {
                 flex-direction: column;
@@ -86,8 +330,14 @@
                 gap: 5px;
             }
 
+
             .item span {
                 text-align: left;
+            }
+
+
+            .links {
+                grid-template-columns: 1fr;
             }
 
         }
@@ -100,87 +350,363 @@
 <body>
 
 
-<div class="card">
+<!-- =========================
+     HEADER
+========================= -->
 
-    <h2>
-        📅 Upcoming Events
-    </h2>
+<header>
+
+    <h1>
+        Our Family
+    </h1>
 
 
-    <!-- EXISTING EVENTS -->
+    <nav>
 
-    <div class="item">
+        <a href="index.html">
+            Home
+        </a>
 
-        <strong>
-            Parent-Teacher Meeting
-        </strong>
+        <a href="family-members.html">
+            Family
+        </a>
 
-        <span>
-            May 24, 2026 · 3:00 PM
-        </span>
+        <a href="calendar.html">
+            Calendar
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =========================
+     MAIN
+========================= -->
+
+<main class="container">
+
+
+    <div class="welcome">
+
+        <h2>
+            Welcome to Our Family Portal
+        </h2>
+
+        <p>
+            A place to keep our family's memories,
+            events, and important information together.
+        </p>
 
     </div>
 
 
-    <div class="item">
 
-        <strong>
-            Sports Day
-        </strong>
+    <div class="dashboard">
 
-        <span>
-            May 31, 2026 · 9:00 AM
-        </span>
+
+        <!-- =========================
+             EVENTS
+        ========================= -->
+
+        <div class="card">
+
+            <h2>
+                📅 Upcoming Events
+            </h2>
+
+
+            <!-- EXISTING EVENT -->
+
+            <div class="item">
+
+                <strong>
+                    Parent-Teacher Meeting
+                </strong>
+
+                <span>
+                    May 24, 2026 · 3:00 PM
+                </span>
+
+            </div>
+
+
+            <!-- EXISTING EVENT -->
+
+            <div class="item">
+
+                <strong>
+                    Sports Day
+                </strong>
+
+                <span>
+                    May 31, 2026 · 9:00 AM
+                </span>
+
+            </div>
+
+
+            <!-- BIRTHDAYS FROM FAMILY.JS -->
+
+            <div id="birthdayEvents"></div>
+
+
+            <a
+                href="calendar.html"
+                class="card-link"
+            >
+                View all events →
+            </a>
+
+        </div>
+
+
+
+        <!-- =========================
+             FAMILY MEMBERS
+        ========================= -->
+
+        <div class="card">
+
+            <h2>
+                👨‍👩‍👧‍👦 Family Members
+            </h2>
+
+
+            <div
+                class="family-list"
+                id="familyPreview"
+            ></div>
+
+
+            <a
+                href="family-members.html"
+                class="card-link"
+            >
+                View all family members →
+            </a>
+
+        </div>
+
+
+
+        <!-- =========================
+             QUICK LINKS
+        ========================= -->
+
+        <div class="card">
+
+            <h2>
+                🔗 Quick Links
+            </h2>
+
+
+            <div class="links">
+
+                <a
+                    href="family-members.html"
+                    class="quick-link"
+                >
+                    Family Members
+                </a>
+
+
+                <a
+                    href="calendar.html"
+                    class="quick-link"
+                >
+                    Family Calendar
+                </a>
+
+
+                <a
+                    href="#"
+                    class="quick-link"
+                >
+                    Family Photos
+                </a>
+
+
+                <a
+                    href="#"
+                    class="quick-link"
+                >
+                    Family Memories
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =========================
+             FAMILY INFORMATION
+        ========================= -->
+
+        <div class="card">
+
+            <h2>
+                🏠 Family Information
+            </h2>
+
+
+            <div class="item">
+
+                <strong>
+                    Family Name
+                </strong>
+
+                <span>
+                    Lucio Family
+                </span>
+
+            </div>
+
+
+            <div class="item">
+
+                <strong>
+                    Family Portal
+                </strong>
+
+                <span>
+                    Established 2026
+                </span>
+
+            </div>
+
+
+            <div class="item">
+
+                <strong>
+                    Members
+                </strong>
+
+                <span id="memberCount">
+                    —
+                </span>
+
+            </div>
+
+        </div>
+
 
     </div>
 
-
-    <!-- BIRTHDAYS FROM FAMILY.JS -->
-
-    <div id="birthdayEvents"></div>
-
-
-    <a
-        href="calendar.html"
-        class="card-link"
-    >
-        View all events →
-    </a>
-
-</div>
+</main>
 
 
 
-<!--
-    LOAD YOUR EXISTING FAMILY.JS
+<!-- =========================
+     FOOTER
+========================= -->
 
-    This file already contains familyMembers.
--->
+<footer>
+
+    Our Family Portal
+
+</footer>
+
+
+
+<!-- =========================
+     FAMILY.JS
+========================= -->
 
 <script src="family.js"></script>
 
 
+
 <script>
+
+    /*
+    ==========================================
+    FAMILY MEMBERS PREVIEW
+    ==========================================
+    */
+
+    const familyPreview =
+        document.getElementById("familyPreview");
+
+
+    /*
+        Show the first 4 main family members.
+    */
+
+    familyMembers
+        .slice(0, 4)
+        .forEach(member => {
+
+            const link =
+                document.createElement("a");
+
+
+            link.className =
+                "family-member";
+
+
+            link.href =
+                `profile.html?id=${member.id}`;
+
+
+            link.innerHTML = `
+
+                <img
+                    src="${member.photo}"
+                    alt="${member.name}"
+                >
+
+                <div>
+
+                    <strong>
+                        ${member.name}
+                    </strong>
+
+                    <span>
+                        ${member.role}
+                    </span>
+
+                </div>
+
+            `;
+
+
+            familyPreview.appendChild(link);
+
+        });
+
+
+
+    /*
+    ==========================================
+    MEMBER COUNT
+    ==========================================
+    */
+
+    document.getElementById("memberCount")
+        .textContent =
+        familyMembers.length;
+
+
+
+    /*
+    ==========================================
+    BIRTHDAYS
+    ==========================================
+    */
 
     const birthdayEvents =
         document.getElementById("birthdayEvents");
 
 
-    /*
-        Get the current year
-    */
-
-    const currentYear =
-        new Date().getFullYear();
-
-
-    /*
-        Create birthday events
-        using the birthdays already
-        stored in family.js
-    */
-
     familyMembers.forEach(member => {
+
+        /*
+            Make sure the member has
+            a birthday in family.js.
+        */
 
         if (!member.birthday) {
             return;
@@ -188,40 +714,43 @@
 
 
         /*
-            Get month and day from
-            the existing birthday.
+            Convert the existing birthday
+            into a date.
 
             Example:
             1965-12-16
-            becomes:
-            December 16
         */
 
         const birthday =
-            new Date(member.birthday + "T00:00:00");
-
-
-        const month =
-            birthday.toLocaleDateString("en-US", {
-                month: "long"
-            });
-
-
-        const day =
-            birthday.toLocaleDateString("en-US", {
-                day: "numeric"
-            });
+            new Date(
+                member.birthday + "T00:00:00"
+            );
 
 
         /*
-            Create the event
+            Get month and day.
+        */
+
+        const birthdayText =
+            birthday.toLocaleDateString(
+                "en-US",
+                {
+                    month: "long",
+                    day: "numeric"
+                }
+            );
+
+
+        /*
+            Create the event item.
         */
 
         const item =
             document.createElement("div");
 
 
-        item.className = "item";
+        item.className =
+            "item";
 
 
         item.innerHTML = `
@@ -231,7 +760,7 @@
             </strong>
 
             <span>
-                ${month} ${day}
+                ${birthdayText}
             </span>
 
         `;
