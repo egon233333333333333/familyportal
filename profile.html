@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Family Member</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #f4efe8;
+    color: #3d352e;
+}
+
+/* HEADER */
+
+.header {
+    background: #877360;
+    color: white;
+    padding: 20px 40px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+
+/* PROFILE */
+
+.profile-container {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 25px;
+}
+
+.profile-card {
+    background: white;
+    border-radius: 18px;
+    padding: 40px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+}
+
+
+/* PROFILE TOP */
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+
+    padding-bottom: 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.profile-photo {
+    width: 150px;
+    height: 150px;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+
+    background: #d8cec3;
+}
+
+.profile-name {
+    margin: 0 0 8px;
+    font-size: 38px;
+}
+
+.profile-role {
+    margin: 0;
+    color: #877360;
+    font-size: 18px;
+}
+
+
+/* DETAILS */
+
+.details {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 20px;
+
+    margin-top: 30px;
+}
+
+.detail-box {
+    background: #f7f3ee;
+
+    padding: 20px;
+
+    border-radius: 12px;
+}
+
+.detail-box h3 {
+    margin: 0 0 8px;
+
+    color: #877360;
+
+    font-size: 14px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+}
+
+.detail-box p {
+    margin: 0;
+
+    font-size: 18px;
+}
+
+
+/* ABOUT */
+
+.about {
+    margin-top: 30px;
+}
+
+.about h2 {
+    color: #877360;
+}
+
+.about p {
+    line-height: 1.7;
+    font-size: 17px;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    .profile-top {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        padding: 25px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+    <h1>Family Portal</h1>
+
+    <a href="index.html" class="back">
+        ← Back to Family
+    </a>
+
+</header>
+
+
+
+<main class="profile-container">
+
+    <div class="profile-card">
+
+
+        <div class="profile-top">
+
+            <img
+                id="profilePhoto"
+                class="profile-photo"
+                alt="Family member"
+            >
+
+            <div>
+
+                <h1
+                    id="profileName"
+                    class="profile-name">
+                </h1>
+
+                <p class="profile-role">
+                    Family Member
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="details">
+
+
+            <div class="detail-box">
+
+                <h3>Birthday</h3>
+
+                <p id="birthday">
+                    —
+                </p>
+
+            </div>
+
+
+
+            <div class="detail-box">
+
+                <h3>Age</h3>
+
+                <p id="age">
+                    —
+                </p>
+
+            </div>
+
+
+
+        </div>
+
+
+
+        <div class="about">
+
+            <h2 id="aboutTitle">
+                About
+            </h2>
+
+            <p id="aboutText">
+                Information about this family member.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</main>
+
+
+
+<script src="family.js"></script>
+
+
+<script>
+
+/* GET MEMBER FROM URL */
+
+const urlParams = new URLSearchParams(window.location.search);
+
+const memberID = urlParams.get("id");
+
+
+/* FIND MEMBER */
+
+const member = familyMembers.find(
+    person => person.id === memberID
+);
+
+
+/* CHECK IF MEMBER EXISTS */
+
+if (!member) {
+
+    document.getElementById("profileName").textContent =
+        "Family member not found";
+
+} else {
+
+
+    /* NAME */
+
+    document.getElementById("profileName").textContent =
+        member.name;
+
+
+    /* PHOTO */
+
+    document.getElementById("profilePhoto").src =
+        member.photo;
+
+
+    /* BIRTHDAY */
+
+    const birthDate = new Date(member.birthday);
+
+    document.getElementById("birthday").textContent =
+        birthDate.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+
+    /* AGE */
+
+    function calculateAge(birthday) {
+
+        const today = new Date();
+
+        const birthDate = new Date(birthday);
+
+        let age =
+            today.getFullYear() -
+            birthDate.getFullYear();
+
+
+        const monthDifference =
+            today.getMonth() -
+            birthDate.getMonth();
+
+
+        if (
+            monthDifference < 0 ||
+            (
+                monthDifference === 0 &&
+                today.getDate() < birthDate.getDate()
+            )
+        ) {
+
+            age--;
+
+        }
+
+
+        return age;
+
+    }
+
+
+    document.getElementById("age").textContent =
+        calculateAge(member.birthday);
+
+
+    /* ABOUT */
+
+    document.getElementById("aboutTitle").textContent =
+        "About " + member.name;
+
+
+}
+
+</script>
+
+
+</body>
+
+</html>
