@@ -1,421 +1,98 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
 
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Family Portal</title>
-
-
-  <style>
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f7f9fc;
-      color: #1f2937;
-    }
-
-
-    /* =========================
-       NAVIGATION
-    ========================= */
-
-    nav {
-      height: 75px;
-      background: white;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 0 6%;
-
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-
-    .logo {
-      font-size: 25px;
-      font-weight: bold;
-      color: #1e3a5f;
-    }
-
-
-    .nav-links {
-      display: flex;
-      gap: 35px;
-
-      list-style: none;
-    }
-
-
-    .nav-links a {
-      text-decoration: none;
-      color: #4b5563;
-      font-size: 15px;
-    }
-
-
-    .nav-links a:hover {
-      color: #2785e8;
-    }
-
-
-    .profile {
-      width: 40px;
-      height: 40px;
-
-      background: #3187e8;
-      color: white;
-
-      border-radius: 50%;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      font-weight: bold;
-    }
-
-
-    /* =========================
-       MAIN
-    ========================= */
-
-    main {
-      max-width: 1250px;
-      margin: 40px auto;
-      padding: 0 25px;
-    }
-
-
-    /* =========================
-       WELCOME
-    ========================= */
-
-    .welcome {
-      background: #e7f3ff;
-
-      border-radius: 16px;
-
-      padding: 45px;
-
-      margin-bottom: 25px;
-    }
-
-
-    .welcome h1 {
-      font-size: 32px;
-      margin-bottom: 12px;
-    }
-
-
-    .welcome p {
-      color: #536274;
-
-      margin-bottom: 25px;
-
-      font-size: 17px;
-    }
-
-
-    .button {
-      display: inline-block;
-
-      background: #3187e8;
-      color: white;
-
-      padding: 13px 22px;
-
-      border-radius: 8px;
-
-      text-decoration: none;
-
-      font-weight: bold;
-    }
-
-
-    .button:hover {
-      background: #176fcf;
-    }
-
-
-    /* =========================
-       CARDS
-    ========================= */
-
-    .cards {
-      display: grid;
-
-      grid-template-columns: repeat(4, 1fr);
-
-      gap: 18px;
-    }
-
-
-    .card {
-      background: white;
-
-      border: 1px solid #e5e7eb;
-
-      border-radius: 14px;
-
-      padding: 22px;
-
-      min-height: 260px;
-    }
-
-
-    .card h2 {
-      font-size: 18px;
-
-      margin-bottom: 20px;
-    }
-
-
-    .item {
-      padding: 14px 0;
-
-      border-bottom: 1px solid #edf0f3;
-    }
-
-
-    .item:last-child {
-      border-bottom: none;
-    }
-
-
-    .item strong {
-      display: block;
-
-      margin-bottom: 5px;
-    }
-
-
-    .item span {
-      color: #6b7280;
-
-      font-size: 13px;
-    }
-
-
-    .card-link {
-      display: block;
-
-      margin-top: 18px;
-
-      color: #2785e8;
-
-      text-decoration: none;
-
-      font-weight: bold;
-
-      font-size: 14px;
-    }
-
-
-    .card-link:hover {
-      text-decoration: underline;
-    }
-
-
-    /* =========================
-       FAMILY MEMBERS
-    ========================= */
-
-    .family-member {
-      display: flex;
-
-      align-items: center;
-
-      gap: 12px;
-
-      padding: 12px 0;
-
-      border-bottom: 1px solid #edf0f3;
-    }
-
-
-    .family-member:last-of-type {
-      border-bottom: none;
-    }
-
-
-    /* FAMILY MEMBER PHOTO */
-
-    .avatar {
-      width: 45px;
-      height: 45px;
-
-      border-radius: 50%;
-
-      object-fit: cover;
-
-      flex-shrink: 0;
-
-      border: 2px solid #e1e8f0;
-    }
-
-
-    /* CLICKABLE NAME */
-
-    .family-member-name {
-      display: block;
-
-      margin-bottom: 4px;
-
-      color: #2785e8;
-
-      text-decoration: none;
-
-      font-weight: bold;
-    }
-
-
-    .family-member-name:hover {
-      text-decoration: underline;
-
-      color: #176fcf;
-    }
-
-
-    .family-member span {
-      color: #6b7280;
-
-      font-size: 13px;
-    }
-
-
-    /* =========================
-       STAY CONNECTED
-    ========================= */
-
-    .connected {
-      margin-top: 25px;
-
-      padding: 25px;
-
-      background: #fffaf0;
-
-      border: 1px solid #f4e4bd;
-
-      border-radius: 14px;
-
-      display: flex;
-
-      justify-content: space-between;
-
-      align-items: center;
-    }
-
-
-    .connected h2 {
-      font-size: 18px;
-
-      margin-bottom: 5px;
-    }
-
-
-    .connected p {
-      color: #6b7280;
-
-      font-size: 14px;
-    }
-
-
-    .outline-button {
-      padding: 11px 18px;
-
-      border: 1px solid #e2a52b;
-
-      color: #b77900;
-
-      background: white;
-
-      border-radius: 8px;
-
-      text-decoration: none;
-
-      font-weight: bold;
-    }
-
-
-    .outline-button:hover {
-      background: #fff5d9;
-    }
-
-
-    /* =========================
-       FOOTER
-    ========================= */
-
-    footer {
-      text-align: center;
-
-      padding: 35px;
-
-      color: #7b8490;
-
-      font-size: 13px;
-    }
-
-
-    /* =========================
-       MOBILE
-    ========================= */
-
-    @media (max-width: 900px) {
-
-      .cards {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-
-      .nav-links {
-        display: none;
-      }
-
-    }
-
-
-    @media (max-width: 600px) {
-
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-
-      .welcome {
-        padding: 30px;
-      }
-
-
-      .welcome h1 {
-        font-size: 25px;
-      }
-
-
-      .connected {
-        flex-direction: column;
-
-        align-items: flex-start;
-
-        gap: 18px;
-      }
-
-    }
-
-  </style>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Family Portal</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Times New Roman", serif;
+            background-color: #877360;
+            color: #3f352e;
+        }
+
+        .card {
+            background-color: #f4eee7;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: normal;
+            color: #493c33;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+
+            padding: 15px 0;
+
+            border-bottom: 1px solid #d5c5b7;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item strong {
+            font-size: 17px;
+            color: #493c33;
+        }
+
+        .item span {
+            font-size: 14px;
+            color: #877360;
+            text-align: right;
+        }
+
+        .card-link {
+            display: inline-block;
+            margin-top: 20px;
+
+            color: #6f5a4a;
+            text-decoration: none;
+
+            font-size: 15px;
+        }
+
+        .card-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+
+            .item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .item span {
+                text-align: left;
+            }
+
+        }
+
+    </style>
 
 </head>
 
@@ -423,100 +100,7 @@
 <body>
 
 
-  <!-- =========================
-       NAVIGATION
-  ========================= -->
-
-  <nav>
-
-    <div class="logo">
-      Lucio Family Portal
-    </div>
-
-
-    <ul class="nav-links">
-
-      <li>
-        <a href="index.html">
-          Home
-        </a>
-      </li>
-
-      <li>
-        <a href="calendar.html">
-          Calendar
-        </a>
-      </li>
-
-      <li>
-        <a href="messages.html">
-          Pamilya GC
-        </a>
-      </li>
-
-      <li>
-        <a href="documents.html">
-          Documents
-        </a>
-      </li>
-
-      <li>
-        <a href="settings.html">
-          Settings
-        </a>
-      </li>
-
-    </ul>
-
-
-    <div class="profile">
-      👤
-    </div>
-
-  </nav>
-
-
-
-  <!-- =========================
-       MAIN
-  ========================= -->
-
-  <main>
-
-
-    <!-- WELCOME -->
-
-    <section class="welcome">
-
-      <h1>
-        Welcome, Lucio Family!
-      </h1>
-
-      <p>
-        Here's what's happening with your family today.
-      </p>
-
-      <a
-        href="calendar.html"
-        class="button"
-      >
-        View Calendar
-      </a>
-
-    </section>
-
-
-
-    <!-- =========================
-         DASHBOARD
-    ========================= -->
-
-    <section class="cards">
-
-
-      <!-- UPCOMING EVENTS -->
-
-      <div class="card">
+<div class="card">
 
     <h2>
         📅 Upcoming Events
@@ -551,7 +135,7 @@
     </div>
 
 
-    <!-- BIRTHDAYS WILL APPEAR HERE -->
+    <!-- BIRTHDAYS FROM FAMILY.JS -->
 
     <div id="birthdayEvents"></div>
 
@@ -567,345 +151,99 @@
 
 
 
-      <!-- MESSAGES -->
+<!--
+    LOAD YOUR EXISTING FAMILY.JS
 
-      <div class="card">
+    This file already contains familyMembers.
+-->
 
-        <h2>
-          💬 Messages
-        </h2>
+<script src="family.js"></script>
 
 
-        <div class="item">
-
-          <strong>
-            School Announcement
-          </strong>
-
-          <span>
-            Reminder: Field trip permission slips...
-          </span>
-
-        </div>
-
-
-        <div class="item">
-
-          <strong>
-            Teacher — Mrs. Johnson
-          </strong>
-
-          <span>
-            Your child did a great job today.
-          </span>
-
-        </div>
-
-
-        <a
-          href="messages.html"
-          class="card-link"
-        >
-          View all messages →
-        </a>
-
-      </div>
-
-
-
-      <!-- FAMILY MEMBERS -->
-
-      <div class="card">
-
-        <h2>
-          👨‍👩‍👧 Family Members
-        </h2>
-
-
-        <!-- CELSO -->
-
-        <div class="family-member">
-
-          <img
-            src="celso.jpg"
-            alt="Celso Lucio"
-            class="avatar"
-          >
-
-
-          <div>
-
-            <a
-              href="profile.html?id=celso"
-              class="family-member-name"
-            >
-              Celso Lucio
-            </a>
-
-            <span>
-              Father
-            </span>
-
-          </div>
-
-        </div>
-
-
-
-        <!-- ZENY -->
-
-        <div class="family-member">
-
-          <img
-            src="zeny.jpg"
-            alt="Zeny Lucio"
-            class="avatar"
-          >
-
-
-          <div>
-
-            <a
-              href="profile.html?id=zeny"
-              class="family-member-name"
-            >
-              Zeny Lucio
-            </a>
-
-            <span>
-              Mother
-            </span>
-
-          </div>
-
-        </div>
-
-
-
-        <!-- DAVE -->
-
-        <div class="family-member">
-
-          <img
-            src="dave.jpg"
-            alt="Dave Lucio"
-            class="avatar"
-          >
-
-
-          <div>
-
-            <a
-              href="profile.html?id=dave"
-              class="family-member-name"
-            >
-              Dave Lucio
-            </a>
-
-            <span>
-              Son
-            </span>
-
-          </div>
-
-        </div>
-
-
-
-        <!-- KIM -->
-
-        <div class="family-member">
-
-          <img
-            src="kim.jpg"
-            alt="Kim Lucio"
-            class="avatar"
-          >
-
-
-          <div>
-
-            <a
-              href="profile.html?id=kim"
-              class="family-member-name"
-            >
-              Kim Lucio
-            </a>
-
-            <span>
-              Son
-            </span>
-
-          </div>
-
-        </div>
-
-
-
-        <a
-          href="family-members.html"
-          class="card-link"
-        >
-          View all family members →
-        </a>
-
-      </div>
-
-
-
-      <!-- QUICK LINKS -->
-
-      <div class="card">
-
-        <h2>
-          🔗 Quick Links
-        </h2>
-
-
-        <div class="item">
-          📄 Documents
-        </div>
-
-
-        <div class="item">
-          📋 Utilities Info & Contact
-        </div>
-
-
-        <div class="item">
-          👥 Dog Family Tree
-        </div>
-
-
-        <div class="item">
-          🍽 Saan ang Gamit Locator
-        </div>
-
-
-        <div class="item">
-          🚌 Transportation
-        </div>
-
-      </div>
-
-
-    </section>
-
-
-
-    <!-- =========================
-         STAY CONNECTED
-    ========================= -->
-
-    <section class="connected">
-
-      <div>
-
-        <h2>
-          🔔 Stay Connected
-        </h2>
-
-        <p>
-          Keep your contact information updated
-          to receive important alerts and messages.
-        </p>
-
-      </div>
-
-
-      <a
-        href="settings.html"
-        class="outline-button"
-      >
-        Update Information
-      </a>
-
-    </section>
-
-
-  </main>
-
-
-
-  <!-- =========================
-       FOOTER
-  ========================= -->
-
-  <footer>
-
-    © 2026 Family Portal. All rights reserved.
-
-  </footer>
 <script>
 
-const familyMembers = [
-
-    {
-        id: "celso",
-        name: "Celso Lucio",
-        birthday: "1965-12-16"
-    },
-
-    {
-        id: "zeny",
-        name: "Zenaida Lucio",
-        birthday: "1972-08-11"
-    },
-
-    {
-        id: "dave",
-        name: "Dave Lucio",
-        birthday: "2000-01-01"
-    },
-
-    {
-        id: "kim",
-        name: "Kim Lucio",
-        birthday: "2000-01-01"
-    }
-
-];
+    const birthdayEvents =
+        document.getElementById("birthdayEvents");
 
 
-const birthdayEvents =
-    document.getElementById("birthdayEvents");
+    /*
+        Get the current year
+    */
+
+    const currentYear =
+        new Date().getFullYear();
 
 
-familyMembers.forEach(member => {
+    /*
+        Create birthday events
+        using the birthdays already
+        stored in family.js
+    */
 
-    const birthday =
-        new Date(member.birthday + "T00:00:00");
+    familyMembers.forEach(member => {
+
+        if (!member.birthday) {
+            return;
+        }
 
 
-    const item =
-        document.createElement("div");
+        /*
+            Get month and day from
+            the existing birthday.
 
-    item.className = "item";
+            Example:
+            1965-12-16
+            becomes:
+            December 16
+        */
+
+        const birthday =
+            new Date(member.birthday + "T00:00:00");
 
 
-    item.innerHTML = `
+        const month =
+            birthday.toLocaleDateString("en-US", {
+                month: "long"
+            });
 
-        <strong>
-            🎂 ${member.name}'s Birthday
-        </strong>
 
-        <span>
-            ${birthday.toLocaleDateString("en-US", {
-                month: "long",
+        const day =
+            birthday.toLocaleDateString("en-US", {
                 day: "numeric"
-            })}
-        </span>
-
-    `;
+            });
 
 
-    birthdayEvents.appendChild(item);
+        /*
+            Create the event
+        */
 
-});
+        const item =
+            document.createElement("div");
+
+
+        item.className = "item";
+
+
+        item.innerHTML = `
+
+            <strong>
+                🎂 ${member.name}'s Birthday
+            </strong>
+
+            <span>
+                ${month} ${day}
+            </span>
+
+        `;
+
+
+        birthdayEvents.appendChild(item);
+
+    });
 
 </script>
+
 
 </body>
 
 </html>
-```
