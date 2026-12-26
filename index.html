@@ -255,9 +255,21 @@ function removePerson(id){
   return true;
 }
 S=BAKED?merge(BAKED.tree):fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)S=merge(d)}catch(e){}
-const say=t=>$('msg').textContent=t;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say("This browser couldn't store your changes. Use Save backup to keep them.")}}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people){S=merge(d);for(const p of Object.values(S.people))if(p.img?.startsWith('baked:'))p.img=BAKED?.tree.people[p.img.slice(6)]?.img||''}}catch(e){}
+const say=t=>$('msg').textContent=unsaved?'⚠ This browser is NOT saving your changes. Click Save backup before you refresh.':t;
+// Photos already inside the web page aren't stored again, so each save stays small
+let unsaved=false;
+const slim=()=>JSON.stringify(S,function(k,v){return k==='img'&&v&&Object.values(BAKED?.tree.people||{}).some(p=>p.img===v)?'baked:'+Object.keys(BAKED.tree.people).find(i=>BAKED.tree.people[i].img===v):v});
+function save(){
+  const put=()=>localStorage.setItem(KEY,slim());
+  try{put();unsaved=false}
+  catch(e){
+    try{ // full: clear copies left by older uploads of this page, then try again
+      if(BAKED)Object.keys(localStorage).filter(k=>/^family-tree-\d+$/.test(k)&&+k.slice(12)<BAKED.stamp).forEach(k=>localStorage.removeItem(k));
+      put();unsaved=false;
+    }catch(e2){unsaved=true;say('')}
+  }
+}
 
 function render(){
   document.body.dataset.theme=S.theme;
