@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family tree template</title>
+<meta name="claude:search" content="A customizable family tree template. Type names and relations, tap a circle to add a photo, add relatives, pick a color theme, and save the tree as a picture.">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2f2a24;--mute:#7d7264;--line:#b7a58a;--acc:#6b7f55}
+body[data-theme=blue]{--bg:#eef3f8;--card:#fff;--ink:#1f2b3a;--mute:#66768a;--line:#9bb0c8;--acc:#3f6593}
+body[data-theme=rose]{--bg:#fbf0f0;--card:#fff;--ink:#3b262b;--mute:#8d6c74;--line:#d3a9b0;--acc:#a9566a}
+body[data-theme=dark]{--bg:#1d1f22;--card:#292c31;--ink:#f0ece4;--mute:#a7a39b;--line:#6b665d;--acc:#c9a66b}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+input,textarea{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed transparent;text-align:center;width:100%;padding:2px 0}
+input:hover,input:focus,textarea:hover,textarea:focus{border-bottom-color:var(--line);outline:0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc)}
+header{padding:16px 12px 4px;text-align:center}
+#title{font:600 28px Georgia,serif;max-width:560px}
+#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px}
+#msg{text-align:center;color:var(--mute);font-size:13px;margin:0 12px;min-height:18px}
+#scroll{overflow:auto;padding:16px}
+#wrap{margin:0 auto}
+#tree{position:relative;transform-origin:0 0}
+#tree svg{position:absolute;inset:0;pointer-events:none}
+.p{position:absolute;width:120px;height:178px;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center}
+.ph{width:86px;height:86px;border-radius:50%;border:2px solid var(--acc);padding:0;overflow:hidden;font-size:12px;color:var(--mute);flex:none;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.p textarea{display:block;box-sizing:content-box;resize:none;overflow:hidden;overflow-wrap:anywhere;flex:none;line-height:18px;height:18px}
+.n{font-weight:600;margin-top:8px}
+.p.dim{opacity:.45;filter:grayscale(1)}
+.mv{position:absolute;top:38px;width:30px;height:32px;padding:0;background:var(--acc);color:var(--card);border-color:var(--acc)}
+.mv:disabled{opacity:.25;cursor:default}
+.r{font-size:12px;color:var(--mute)}
+.x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;padding:0;line-height:1;font-size:18px;color:var(--acc)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:230px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog p{margin:0 0 10px;font-weight:600;text-align:center;overflow-wrap:anywhere;max-width:260px}
+dialog button{display:block;width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<header><input id="title" aria-label="Tree title"></header>
+<div id="bar">
+<select id="theme" aria-label="Color theme"><option value="sage">Sage</option><option value="blue">Blue</option><option value="rose">Rose</option><option value="dark">Dark</option></select>
+<button id="arrange">Arrange</button>
+<button id="unorder" hidden>Reset order</button>
+<button id="fit">Fit to screen</button>
+<button id="png" hidden>Save as picture</button>
+<button id="backup" hidden>Save backup</button>
+<button id="load">Open backup</button>
+<button id="reset">Start over</button>
+</div>
+<p id="msg">Tap + on any card to add relatives, move or grey out. Tap a circle for a photo.</p>
+<div id="scroll"><div id="wrap"><div id="tree"></div></div></div>
+<dialog id="menu"></dialog>
+<input type="file" id="pick" accept="image/*" hidden>
+<input type="file" id="file" accept=".json" hidden>
+<script>
+const KEY='family-tree-v1',W=120,$=id=>document.getElementById(id);
+let H=178;
+let S,target,pos={},lines=[],size={},arranging=false,rowsNow={};
+const P=(r,f=[],s=[])=>({name:'',rel:r,img:'',f,s});
+function fresh(){
+  const people={pgf:P('Grandfather',[],['pgm']),pgm:P('Grandmother',[],['pgf']),mgf:P('Grandfather',[],['mgm']),mgm:P('Grandmother',[],['mgf']),
+    dad:P('Father',['pgf','pgm'],['mom']),mom:P('Mother',['mgf','mgm'],['dad']),me:P('Me',['dad','mom'])};
+  return {v:2,title:'Our Family Tree',theme:'sage',fit:false,people};
+}
+// Turn trees saved by earlier versions (fixed slots) into linked people
+function merge(d){
+  if(d.v===2)return Object.assign(fresh(),d);
+  const out=Object.assign(fresh(),{title:d.title??'Our Family Tree',theme:d.theme||'sage',fit:!!d.fit}),all=out.people,old=d.people;
+  const take=(id,f)=>{all[id]=Object.assign(all[id]||P(''),old[id]||{},{f,s:all[id]?.s||[]})};
+  const marry=(a,b)=>{all[a].s.push(b);all[b].s.push(a)};
+  for(const id in all)if(old[id])Object.assign(all[id],{name:old[id].name,rel:old[id].rel,img:old[id].img});
+  (d.pat||[]).forEach(id=>take(id,['pgf','pgm']));
+  (d.mat||[]).forEach(id=>take(id,['mgf','mgm']));
+  (d.sib||[]).forEach(id=>take(id,['dad','mom']));
+  const withPartner=d.partnerOn||old.partner?.name||old.partner?.img;
+  if(withPartner){all.partner=P('Partner');take('partner',[]);marry('me','partner')}
+  if(withPartner&&(d.inlawsOn||old.pf?.name||old.pm?.name)){all.pf=P("Partner's father");all.pm=P("Partner's mother");take('pf',[]);take('pm',[]);marry('pf','pm');all.partner.f=['pf','pm']}
+  (d.kid||[]).forEach(id=>take(id,withPartner?['me','partner']:['me']));
+  return out;
+}
+const kidsOf=id=>Object.keys(S.people).filter(k=>S.people[k].f.includes(id));
+const sibsOf=id=>Object.keys(S.people).filter(k=>k!==id&&S.people[k].f.some(x=>S.people[id].f.includes(x)));
+
+function layout(){
+  const A=S.people,level={me:0},rows={0:['me']},queue=['me'],row=l=>rows[l]||(rows[l]=[]);
+  // Insert into another row, keeping the same left-to-right order as the relatives already there
+  const byOrder=(id,l,at,links)=>{const r=row(l),i=r.findIndex(o=>{const x=links(o).filter(k=>k in level).map(k=>row(level[k]).indexOf(k));return x.length&&x.reduce((a,b)=>a+b)/x.length>at});let j=i<0?r.length:i;while(j>0&&j<r.length&&A[r[j-1]].s.includes(r[j]))j++;r.splice(j,0,id)};
+  const add=(id,l,how)=>{level[id]=l;how();queue.push(id)};
+  for(let n=0;n<queue.length;n++){
+    const id=queue[n],p=A[id],l=level[id],r=rows[l];
+    p.s.forEach(o=>{if(!(o in level))add(o,l,()=>r.splice(r.indexOf(id)+1,0,o))});
+    sibsOf(id).forEach(o=>{if(!(o in level))add(o,l,()=>{
+      const i=r.indexOf(id),mate=p.s.find(m=>r.includes(m));
+      if(mate&&r.indexOf(mate)>i)r.splice(i,0,o);else r.splice((mate?Math.max(i,r.indexOf(mate)):i)+1,0,o)})});
+    p.f.forEach((o,j)=>{if(!(o in level))add(o,l-1,()=>{
+      // Keep a couple side by side, first parent on the left
+      const up=row(l-1),mate=p.f.find(k=>k!==o&&up.includes(k)&&A[k].s.includes(o));
+      if(mate)up.splice(up.indexOf(mate)+(p.f.indexOf(mate)<j?1:0),0,o);else byOrder(o,l-1,r.indexOf(id),kidsOf)})});
+    kidsOf(id).forEach(o=>{if(!(o in level))add(o,l+1,()=>byOrder(o,l+1,r.indexOf(id),k=>A[k].f))});
+  }
+  // Apply the left-to-right order the person chose; newcomers keep their automatic spot
+  Object.values(rows).forEach(r=>{const mine=r.filter(id=>A[id].o!=null).sort((a,b)=>A[a].o-A[b].o);let i=0;r.forEach((id,j)=>{if(A[id].o!=null)r[j]=mine[i++]})});
+  rowsNow=rows;
+  // Slide cards toward their relatives without changing their order or overlapping
+  const x={},keys=Object.keys(rows).map(Number).sort((a,b)=>a-b),avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const gap=(a,b)=>A[a].s.includes(b)?140:160;
+  keys.forEach(l=>{let c=0;rows[l].forEach((id,i)=>{if(i)c+=gap(rows[l][i-1],id);x[id]=c});rows[l].forEach(id=>x[id]-=c/2)});
+  for(let it=0;it<200;it++){
+    (it%2?[...keys].reverse():keys).forEach(l=>{
+      const r=rows[l],off=[0];r.forEach((id,i)=>{if(i)off[i]=off[i-1]+gap(r[i-1],id)});
+      const blocks=[];
+      r.forEach((id,i)=>{
+        const want=[],p=A[id];
+        if(p.f.length)want.push([avg(p.f.map(k=>x[k]))+(x[id]-avg([id,...sibsOf(id)].map(k=>x[k]))),2]);
+        const kids=kidsOf(id);
+        if(kids.length){const par=A[kids[0]].f;want.push([avg(kids.map(k=>x[k]))+x[id]-avg(par.map(k=>x[k])),2])}
+        p.s.forEach(m=>want.push([x[m]+(r.indexOf(m)>i?-140:140),1]));
+        want.push([x[id],.2]);
+        const w=want.reduce((s,v)=>s+v[1],0);
+        let b={w,v:want.reduce((s,v)=>s+v[0]*v[1],0)/w-off[i],n:1};
+        while(blocks.length&&blocks[blocks.length-1].v>b.v){const a=blocks.pop();b={w:a.w+b.w,v:(a.v*a.w+b.v*b.w)/(a.w+b.w),n:a.n+b.n}}
+        blocks.push(b);
+      });
+      let i=0;blocks.forEach(b=>{for(let k=0;k<b.n;k++,i++)x[r[i]]=b.v+off[i]});
+    });
+  }
+  const min=Math.min(...Object.values(x))-W/2,max=Math.max(...Object.values(x))+W/2;
+  pos={};lines=[];
+  keys.forEach((l,i)=>rows[l].forEach(id=>pos[id]={x:x[id]-min,y:i*(H+80)}));
+  size={w:max-min,h:(keys.length-1)*(H+80)+H+24};
+  let color;
+  const L=(a,b,c,d)=>lines.push([a,b,c,d,color]);
+  const adjacent=(a,b)=>level[a]===level[b]&&Math.abs(rows[level[a]].indexOf(a)-rows[level[a]].indexOf(b))===1;
+  // Join two partners and return the point their children hang from
+  const join=(a,b)=>{
+    const p=pos[a],q=pos[b],l=Math.min(p.x,q.x),r=Math.max(p.x,q.x);
+    if(adjacent(a,b)){L(l+W/2,p.y+H/2,r-W/2,p.y+H/2);return [(l+r)/2,p.y+H/2]}
+    const y=Math.max(p.y,q.y)+H+14;L(p.x,p.y+H,p.x,y);L(q.x,q.y+H,q.x,y);L(l,y,r,y);return [(l+r)/2,y];
+  };
+  const families={},joined={};
+  Object.keys(A).forEach(id=>{const f=[...A[id].f].sort().join('|');if(f)(families[f]||(families[f]=[])).push(id)});
+  Object.keys(A).forEach(a=>A[a].s.forEach(b=>{const k=[a,b].sort().join('|');if(!joined[k])joined[k]=join(a,b)}));
+  const used={},shades=['#a0795a','#4f7ea6','#6f8c4e','#a65f85','#b08a2e'];let nth=0;
+  for(const f in families){
+    const par=f.split('|'),kids=families[f],y=pos[kids[0]].y;
+    const from=par.length<2?[pos[par[0]].x,pos[par[0]].y+H]:joined[f]||(joined[f]=join(...par));
+    const n=used[y]=(used[y]??-1)+1,bus=y-36+(n%3)*9,xs=kids.map(k=>pos[k].x),ends=xs.concat(from[0]);
+    color=shades[nth++%shades.length]; // one color per family, so crossing lines stay readable
+    L(from[0],from[1],from[0],bus);L(Math.min(...ends),bus,Math.max(...ends),bus);xs.forEach(v=>L(v,bus,v,y));
+  }
+}
+
+// Family actions
+function addRelative(id,kind,mate){
+  const A=S.people,p=A[id],make=(rel,f=[])=>{const n='p'+Date.now()+Math.random().toString(36).slice(2,6);A[n]=P(rel,f);return n};
+  const marry=(a,b)=>{A[a].s.push(b);A[b].s.push(a)};
+  if(kind==='parent'){
+    const n=make('Parent'),first=p.f[0];
+    if(first){marry(first,n);[id,...sibsOf(id)].forEach(k=>{if(A[k].f.length===1&&A[k].f[0]===first)A[k].f.push(n)})}
+    else p.f.push(n);
+  }
+  if(kind==='partner')marry(id,make('Partner'));
+  if(kind==='sibling'){if(!p.f.length)p.f.push(make('Parent'));make('Sibling',[...p.f])}
+  if(kind==='child')make('Child',mate?[id,mate]:[id]);
+}
+function removePerson(id){
+  const A=S.people,left={...A};delete left[id];
+  // Refuse if anyone would be cut off from "me"
+  const seen=new Set(['me']),q=['me'];
+  for(let i=0;i<q.length;i++){const k=q[i],p=left[k];
+    const near=[...p.s,...p.f,...Object.keys(left).filter(o=>left[o].f.includes(k)||left[o].f.some(x=>p.f.includes(x)&&x!==id))];
+    near.forEach(o=>{if(o!==id&&!seen.has(o)){seen.add(o);q.push(o)}})}
+  if(seen.size<Object.keys(left).length)return false;
+  delete A[id];
+  Object.values(A).forEach(p=>{p.f=p.f.filter(k=>k!==id);p.s=p.s.filter(k=>k!==id)});
+  return true;
+}
+S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)S=merge(d)}catch(e){}
+const say=t=>$('msg').textContent=t;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say("This browser couldn't store your changes. Use Save backup to keep them.")}}
+
+function scale(){
+  const s=S.fit?Math.min(1,($('scroll').clientWidth-32)/size.w):1;
+  $('tree').style.transform=`scale(${s})`;
+  Object.assign($('wrap').style,{width:size.w*s+'px',height:size.h*s+'px'});
+  $('fit').textContent=S.fit?'Actual size':'Fit to screen';
+}
+
+function render(){
+  layout();
+  const t=$('tree');t.textContent='';
+  layout();
+  for(const id in pos){
+    const p=S.people[id],d=document.createElement('div');
+    d.className=p.dim?'p dim':'p';d.dataset.id=id;
+    const b=document.createElement('button');b.className='ph';b.setAttribute('aria-label','Change photo');
+    if(p.img){const i=new Image();i.src=p.img;i.alt='';b.append(i)}else b.textContent='Add photo';
+    b.onclick=()=>{target=id;$('pick').click()};
+    d.append(b);
+    [['name','n','Name'],['rel','r','Relation']].forEach(([k,c,h])=>{const i=document.createElement('textarea');i.rows=1;i.className=c;i.value=p[k];i.placeholder=h;i.setAttribute('aria-label',h);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};i.oninput=()=>{p[k]=i.value=i.value.replace(/\n/g,' ');save();fit()};d.append(i)});
+    const x=document.createElement('button');x.className='x';x.textContent='+';x.setAttribute('aria-label','Add relative or remove');x.onclick=()=>openMenu(id);d.append(x);
+    if(arranging){const row=Object.values(rowsNow).find(r=>r.includes(id)),at=row.indexOf(id);
+      [[-1,'◀','left'],[1,'▶','right']].forEach(([step,icon,side])=>{const m=document.createElement('button');m.className='mv';m.style[side]='-4px';m.textContent=icon;m.setAttribute('aria-label','Move '+side);m.disabled=!row[at+step];m.onclick=()=>move(id,step);d.append(m)})}
+    t.append(d);
+  }
+  fit();
+  document.body.dataset.theme=S.theme;$('theme').value=S.theme;$('title').value=S.title;
+}
+
+// Grow every card to fit the longest name, then redraw positions and lines
+function fit(){
+  const t=$('tree'),cards=[...t.querySelectorAll('.p')];
+  H=178;
+  cards.forEach(d=>{d.querySelectorAll('textarea').forEach(a=>{a.style.height='0';a.style.height=Math.max(18,a.scrollHeight-4)+'px'});const l=d.querySelector('.r');H=Math.max(H,l.offsetTop+l.offsetHeight+14)});
+  layout();
+  cards.forEach(d=>Object.assign(d.style,{left:pos[d.dataset.id].x-W/2+'px',top:pos[d.dataset.id].y+'px',height:H+'px'}));
+  Object.assign(t.style,{width:size.w+'px',height:size.h+'px'});
+  t.querySelector('svg')?.remove();
+  t.insertAdjacentHTML('afterbegin',`<svg width="${size.w}" height="${size.h}">${lines.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" style="stroke:${l[4]||'var(--line)'}" stroke-width="2"/>`).join('')}</svg>`);
+  scale();
+}
+
+function move(id,step){
+  const row=[...Object.values(rowsNow).find(r=>r.includes(id))],i=row.indexOf(id);
+  [row[i],row[i+step]]=[row[i+step],row[i]];
+  row.forEach((k,n)=>S.people[k].o=n);save();render();
+}
+$('arrange').onclick=()=>{arranging=!arranging;$('arrange').textContent=arranging?'Done arranging':'Arrange';$('unorder').hidden=!arranging;say(arranging?'Tap ◀ or ▶ to move someone one place along their row.':'Tap + on any card to add relatives, move or grey out.');render()};
+$('unorder').onclick=()=>{Object.values(S.people).forEach(p=>delete p.o);save();render()};
+function openMenu(id){
+  const m=$('menu'),p=S.people[id];m.textContent='';
+  const h=document.createElement('p');h.textContent=p.name||p.rel||'This person';m.append(h);
+  const item=(text,run)=>{const b=document.createElement('button');b.textContent=text;b.onclick=run;m.append(b);return b};
+  const go=(kind,mate)=>()=>{addRelative(id,kind,mate);m.close();save();render()};
+  if(p.f.length<2)item('Add parent',go('parent'));
+  item('Add partner',go('partner'));
+  item('Add sibling',go('sibling'));
+  if(!p.s.length)item('Add child',go('child'));
+  p.s.forEach(o=>item(p.s.length>1?'Add child with '+(S.people[o].name||S.people[o].rel):'Add child',go('child',o)));
+  if(id!=='me'){const b=item('Remove this person',()=>{
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}
+    if(removePerson(id)){m.close();save();render()}else b.textContent='Remove their relatives first'})}
+  item(p.dim?'Remove grey':'Grey out (not the focus)',()=>{p.dim=!p.dim;m.close();save();render()});
+  const row=Object.values(rowsNow).find(r=>r.includes(id)),at=row.indexOf(id);
+  if(row[at-1])item('◀ Move left',()=>{m.close();move(id,-1)});
+  if(row[at+1])item('Move right ▶',()=>{m.close();move(id,1)});
+  item('Cancel',()=>m.close());
+  m.showModal();
+}
+$('theme').onchange=e=>{S.theme=e.target.value;save();render()};
+$('title').oninput=e=>{S.title=e.target.value;save()};
+$('fit').onclick=()=>{S.fit=!S.fit;save();scale()};
+addEventListener('resize',scale);
+let sure;
+$('reset').onclick=e=>{const b=e.target;if(!sure){b.textContent='Tap again to erase all';sure=setTimeout(()=>{sure=0;b.textContent='Start over'},4000);return}clearTimeout(sure);sure=0;b.textContent='Start over';S=fresh();save();render()};
+
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+$('pick').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f);
+  try{const i=await load(url),c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=320;
+    c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,320,320);
+    S.people[target].img=c.toDataURL('image/jpeg',.85);save();render()}
+  catch(err){say("That picture couldn't be opened. Try a JPG or PNG.")}
+  URL.revokeObjectURL(url);
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.people||(d.v===2&&!d.people.me))throw 0;
+    for(const p of Object.values(d.people))if(p.img&&!p.img.startsWith('data:image/'))p.img='';
+    S=merge(d);save();render();say('Backup opened.')}
+  catch(err){say("That file isn't a family tree backup.")}
+};
+
+async function picture(){
+  layout();
+  const pad=40,top=70,w=Math.max(size.w,500),off=(w-size.w)/2+pad,c=document.createElement('canvas');
+  const k=Math.min(2,8000/(w+pad*2));
+  c.width=(w+pad*2)*k;c.height=(size.h+top+pad*2)*k;
+  const g=c.getContext('2d'),css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+  g.scale(k,k);g.fillStyle=css('--bg');g.fillRect(0,0,c.width,c.height);
+  g.textAlign='center';g.fillStyle=css('--ink');g.font='600 30px Georgia,serif';g.fillText(S.title,w/2+pad,pad+28,w);
+  g.translate(off,top+pad);g.strokeStyle=css('--line');g.lineWidth=2;
+  lines.forEach(l=>{g.strokeStyle=l[4]||css('--line');g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(l[2],l[3]);g.stroke()});
+  for(const id in pos){
+    const p=S.people[id],{x,y}=pos[id];
+    g.save();if(p.dim){g.globalAlpha=.45;g.filter='grayscale(1)'}
+    g.lineWidth=1;g.fillStyle=css('--card');g.strokeStyle=css('--line');g.beginPath();g.roundRect(x-W/2,y,W,H,14);g.fill();g.stroke();
+    g.save();g.beginPath();g.arc(x,y+53,43,0,7);g.fillStyle=css('--bg');g.fill();g.clip();
+    if(p.img)g.drawImage(await load(p.img),x-43,y+10,86,86);
+    g.restore();g.lineWidth=2;g.strokeStyle=css('--acc');g.beginPath();g.arc(x,y+53,43,0,7);g.stroke();
+    let ty=y+118;
+    const text=(str,font,color)=>{g.font=font;g.fillStyle=css(color);let line='';
+      const flush=()=>{g.fillText(line.trim(),x,ty);ty+=18;line=''};
+      for(const word of str.split(/(\s+)/)){
+        if(line.trim()&&g.measureText(line+word).width>102)flush();
+        for(const ch of word){if(line&&g.measureText(line+ch).width>102)flush();line+=ch}
+      }
+      flush()};
+    text(p.name,'600 15px system-ui','--ink');ty+=2;text(p.rel,'12px system-ui','--mute');
+    g.restore();
+  }
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+render();
+(async()=>{
+  const dl=await window.claude?.use?.('downloads');if(!dl)return;
+  const out=async(filename,make)=>{try{await dl.save({filename,data:await make()});say('Saved '+filename)}catch(e){say("The file wasn't saved.")}};
+  $('png').hidden=$('backup').hidden=false;
+  $('png').onclick=()=>out('family-tree.png',picture);
+  $('backup').onclick=()=>out('family-tree-backup.json',()=>new Blob([JSON.stringify(S)],{type:'application/json'}));
+})();
+</script>
+</body>
+</html>
