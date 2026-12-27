@@ -358,6 +358,7 @@ function openInfo(id){
   const d=$('info'),p=S.people[id];d.textContent='';
   const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;d.append(e);return e};
   add('p',p.name||p.rel||'This person');
+  if(p.img){const i=add('img','');i.src=p.img;i.alt='Photo of '+(p.name||p.rel||'this person');i.style.cssText='display:block;width:min(320px,70vw,50vh);aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 auto 12px'}
   [['rel','Relation'],['born','Birthday'],['place','Birthplace'],['note','Notes']].forEach(([k,label])=>{
     if(p[k])add('div',label+': '+p[k]).style.cssText='white-space:pre-wrap;margin-bottom:8px';
   });
