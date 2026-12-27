@@ -280,9 +280,9 @@ function render(){
   for(const id in pos){
     const p=S.people[id],d=document.createElement('div');
     d.className=p.dim?'p dim':'p';d.dataset.id=id;
-    const b=document.createElement('button');b.className='ph';b.setAttribute('aria-label','Change photo');
+    const b=document.createElement('button');b.className='ph';b.setAttribute('aria-label',p.img?'View photo':'Add photo');
     if(p.img){const i=new Image();i.src=p.img;i.alt='';b.append(i)}else b.textContent='Add photo';
-    b.onclick=()=>photo(id);
+    b.onclick=()=>{if(!picking)S.people[id].img?openInfo(id):photo(id)};
     d.append(b);
     const info=document.createElement('button');info.className=hasInfo(p)?'i has':'i';info.textContent='i';info.setAttribute('aria-label','Details');info.onclick=()=>openInfo(id);d.append(info);
     d.onclick=e=>{if(picking){focus=focus===id?null:id;render()}else if(e.target===d)openInfo(id)};
@@ -458,6 +458,10 @@ const HINT='Tap + to add relatives, i for details, a circle for a photo. Drag to
 function openInfo(id){
   const d=$('info'),p=S.people[id];d.textContent='';
   const h=document.createElement('p');h.textContent=p.name||p.rel||'This person';d.append(h);
+  if(p.img){
+    const i=new Image();i.src=p.img;i.alt='Photo of '+(p.name||p.rel||'this person');i.style.cssText='display:block;width:min(320px,70vw,50vh);aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 auto 12px';d.append(i);
+    const e=document.createElement('button');e.textContent='Adjust or change photo';e.onclick=()=>{d.close();photo(id)};d.append(e);
+  }
   [['born','Birthday','input','e.g. 14 March 1952'],['place','Birthplace','input','Town or city'],['note','Notes','textarea','Stories, job, favorite things']].forEach(([k,label,tag,hint])=>{
     const l=document.createElement('label'),i=document.createElement(tag);l.textContent=label;i.value=p[k]||'';i.placeholder=hint;if(tag==='textarea')i.rows=4;
     i.oninput=()=>{p[k]=i.value;save()};l.append(i);d.append(l);
