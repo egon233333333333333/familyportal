@@ -298,7 +298,7 @@ function render(){
     if(arranging){const row=Object.values(rowsNow).find(r=>r.includes(id)),at=row.indexOf(id);
       [[-1,'◀','left'],[1,'▶','right']].forEach(([step,icon,side])=>{const m=document.createElement('button');m.className='mv';m.style[side]='-4px';m.textContent=icon;m.setAttribute('aria-label','Move '+side);m.disabled=!row[at+step];m.onclick=()=>move(id,step);d.append(m)})}
     const elders=new Set(),up=k=>S.people[k].f.forEach(f=>{elders.add(f);up(f)});up('me');S.people.me.s.forEach(m=>{elders.add(m);up(m)});
-    if(root==='me'&&id!=='me'&&!elders.has(id)&&kidsOf(id).length){const v=document.createElement('button');v.className='fam';v.textContent='Family';v.setAttribute('aria-label','View their family');v.onclick=()=>{theirs=false;showFamily(id)};d.append(v)}
+    if(root==='me'&&id!=='me'&&!elders.has(id)&&(kidsOf(id).length||p.s.length)){const v=document.createElement('button');v.className='fam';v.textContent='Family';v.setAttribute('aria-label','View their family');v.onclick=()=>{theirs=false;showFamily(id)};d.append(v)}
     const set=bloodline();if(set)d.classList.add(set.has(id)?'lit':'faded');
     if(isToday(p)){const c=document.createElement('span');c.className='cake';c.textContent='🎂';c.title='Birthday today';d.append(c)}
     t.append(d);
