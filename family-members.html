@@ -128,7 +128,12 @@ function bloodOf(id){
   const A=S.people,anc=new Set([id]),up=k=>A[k].f.forEach(x=>{anc.add(x);up(x)});up(id);
   const set=new Set(anc),down=k=>kidsOf(k).forEach(x=>{if(!set.has(x)){set.add(x);down(x)}});anc.forEach(down);return set;
 }
+let theirs=false; // true while viewing an in-law's own parents and siblings
 function visibleFrom(id){
+  if(id!=='me'&&!theirs){
+    const own=new Set(),add=k=>{if(own.has(k))return;own.add(k);S.people[k].s.forEach(x=>own.add(x));kidsOf(k).forEach(add)};
+    add(id);return own;
+  }
   const set=bloodOf(id);
   [...set].forEach(k=>{S.people[k].s.forEach(x=>set.add(x));S.people[k].f.forEach(x=>set.add(x))});
   if(id==='me')[...set].filter(k=>keeps(S.people[k])).forEach(k=>{S.people[k].f.forEach(x=>set.add(x));sibsOf(k).forEach(x=>set.add(x))});
@@ -145,7 +150,7 @@ function showFamily(id){
   root=id;focus=null;view.auto=true;
   const p=S.people[id];
   $('home').hidden=id==='me';
-  say(id==='me'?HINT:'Showing the family of '+(p.name||p.rel)+'. Add their parents and siblings here with +.');
+  say(id==='me'?HINT:'Showing the family of '+(p.name||p.rel)+'. Use + to add relatives.');
   render();
 }
 // Lay out only the people in this view
@@ -292,8 +297,8 @@ function render(){
     const x=document.createElement('button');x.className='x';x.textContent='+';x.setAttribute('aria-label','Add relative or remove');x.onclick=()=>openMenu(id);d.append(x);
     if(arranging){const row=Object.values(rowsNow).find(r=>r.includes(id)),at=row.indexOf(id);
       [[-1,'◀','left'],[1,'▶','right']].forEach(([step,icon,side])=>{const m=document.createElement('button');m.className='mv';m.style[side]='-4px';m.textContent=icon;m.setAttribute('aria-label','Move '+side);m.disabled=!row[at+step];m.onclick=()=>move(id,step);d.append(m)})}
-    const extra=extraFamily(id);
-    if(extra){const v=document.createElement('button');v.className='fam';v.textContent='Family ('+extra+')';v.setAttribute('aria-label','View their family');v.onclick=()=>showFamily(id);d.append(v)}
+    const elders=new Set(),up=k=>S.people[k].f.forEach(f=>{elders.add(f);up(f)});up('me');S.people.me.s.forEach(m=>{elders.add(m);up(m)});
+    if(root==='me'&&id!=='me'&&!elders.has(id)&&kidsOf(id).length){const v=document.createElement('button');v.className='fam';v.textContent='Family';v.setAttribute('aria-label','View their family');v.onclick=()=>{theirs=false;showFamily(id)};d.append(v)}
     const set=bloodline();if(set)d.classList.add(set.has(id)?'lit':'faded');
     if(isToday(p)){const c=document.createElement('span');c.className='cake';c.textContent='🎂';c.title='Birthday today';d.append(c)}
     t.append(d);
@@ -329,8 +334,8 @@ function openMenu(id){
   const item=(text,run)=>{const b=document.createElement('button');b.textContent=text;b.onclick=run;m.append(b);return b};
   const go=(kind,mate)=>()=>{const before=new Set(Object.keys(S.people));addRelative(id,kind,mate);m.close();save();
     const added=Object.keys(S.people).filter(k=>!before.has(k)),shown=visibleFrom(root);
-    if(added.some(k=>!shown.has(k)))showFamily(id);else render()};
-  if(!bloodOf(root).has(id))item('View their family',()=>{m.close();showFamily(id)});
+    if(added.some(k=>!shown.has(k))){theirs=true;showFamily(id)}else render()};
+  if(!bloodOf('me').has(id))item('View their parents and siblings',()=>{m.close();theirs=true;showFamily(id)});
   const main=bloodOf('me');
   if(!main.has(id)&&p.s.some(k=>main.has(k)))item(keeps(p)?'Hide their parents and siblings from main tree':'Keep their parents and siblings in main tree',()=>{p.pin=!keeps(p);m.close();save();showFamily('me')});
   item('Details',()=>{m.close();openInfo(id)});
@@ -516,7 +521,7 @@ function highlight(on){
   $('blood').textContent=on?'Done highlighting':'Highlight bloodline';
   say(on?"Tap a person to light up their ancestors and descendants.":HINT);render();
 }
-$('home').onclick=()=>showFamily('me');
+$('home').onclick=()=>{theirs=false;showFamily('me')};
 $('blood').onclick=()=>highlight(!picking);
 
 // ---- Birthdays ----
