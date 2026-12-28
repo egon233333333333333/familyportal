@@ -131,6 +131,11 @@ function bloodOf(id){
   const set=new Set(anc),down=k=>kidsOf(k).forEach(x=>{if(!set.has(x)){set.add(x);down(x)}});anc.forEach(down);return set;
 }
 function visibleFrom(id){
+  // A side family: only this person, their partner(s), children and grandchildren
+  if(id!=='me'){
+    const own=new Set(),add=k=>{if(own.has(k))return;own.add(k);S.people[k].s.forEach(x=>own.add(x));kidsOf(k).forEach(add)};
+    add(id);return own;
+  }
   const set=bloodOf(id);
   [...set].forEach(k=>{S.people[k].s.forEach(x=>set.add(x));S.people[k].f.forEach(x=>set.add(x))});
   if(id==='me')[...set].filter(k=>keeps(S.people[k])).forEach(k=>{S.people[k].f.forEach(x=>set.add(x));sibsOf(k).forEach(x=>set.add(x))});
@@ -283,8 +288,8 @@ function render(){
     [['name','n','Name'],['rel','r','Relation']].forEach(([k,c,h])=>{const i=document.createElement('textarea');i.rows=1;i.readOnly=true;i.tabIndex=-1;i.className=c;i.value=p[k];i.placeholder=h;i.setAttribute('aria-label',h);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};i.oninput=()=>{p[k]=i.value=i.value.replace(/\n/g,' ');save();fit()};d.append(i)});
     if(arranging){const row=Object.values(rowsNow).find(r=>r.includes(id)),at=row.indexOf(id);
       [[-1,'◀','left'],[1,'▶','right']].forEach(([step,icon,side])=>{const m=document.createElement('button');m.className='mv';m.style[side]='-4px';m.textContent=icon;m.setAttribute('aria-label','Move '+side);m.disabled=!row[at+step];m.onclick=()=>move(id,step);d.append(m)})}
-    const extra=extraFamily(id);
-    if(extra){const v=document.createElement('button');v.className='fam';v.textContent='Family ('+extra+')';v.setAttribute('aria-label','View their family');v.onclick=()=>showFamily(id);d.append(v)}
+    const elders=new Set(),up=k=>S.people[k].f.forEach(f=>{elders.add(f);up(f)});up('me');S.people.me.s.forEach(m=>{elders.add(m);up(m)});
+    if(root==='me'&&id!=='me'&&!elders.has(id)&&kidsOf(id).length){const v=document.createElement('button');v.className='fam';v.textContent='Family';v.setAttribute('aria-label','View their family');v.onclick=()=>showFamily(id);d.append(v)}
     const set=bloodline();if(set)d.classList.add(set.has(id)?'lit':'faded');
     if(isToday(p)){const c=document.createElement('span');c.className='cake';c.textContent='🎂';c.title='Birthday today';d.append(c)}
     t.append(d);
